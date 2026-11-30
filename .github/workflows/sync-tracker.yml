@@ -1,0 +1,31 @@
+name: Sync public tracker data
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - data/latest.json
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public PortWatch snapshot
+        run: |
+          curl -fsSL --retry 3 --retry-delay 5 "https://raw.githubusercontent.com/4lwayz/portwatch-vi/main/data/tracker.json" -o data/latest.json
+          jq -e '.efforts | type == "array"' data/latest.json >/dev/null
+      - name: Commit only when the source changed
+        run: |
+          if ! git diff --quiet -- data/latest.json; then
+            git config user.name "vice-intel-sync[bot]"
+            git config user.email "vice-intel-sync[bot]@users.noreply.github.com"
+            git add data/latest.json
+            git commit -m "chore: sync public project tracker data"
+            git push
+          else
+            echo "No upstream changes."
+          fi
