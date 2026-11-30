@@ -1,0 +1,82 @@
+name: Sync PortWatch community progress
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: portwatch-community-sync
+  cancel-in-progress: true
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out VICE INTEL
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Fetch and validate PortWatch community data
+        id: refresh
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
+            "https://raw.githubusercontent.com/4lwayz/portwatch-vi/main/data/community.json" \
+            -o /tmp/community.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("/tmp/community.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          assert isinstance(data.get("updated"), str) and data["updated"], "Missing upstream update timestamp"
+          assert isinstance(data.get("totals"), dict), "Missing community totals"
+          assert isinstance(data.get("builds"), dict) and data["builds"], "Missing community builds"
+          assert all(isinstance(v, dict) for v in data["builds"].values()), "Invalid build record"
+          print("Validated PortWatch snapshot:", data["updated"], "| builds:", len(data["builds"]))
+          PY
+          if cmp -s /tmp/community.json data/community.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "PortWatch snapshot unchanged; no commit or deployment needed."
+          else
+            cp /tmp/community.json data/community.json
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "PortWatch snapshot changed; preparing update."
+          fi
+
+      - name: Commit changed source data
+        if: steps.refresh.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/community.json
+          git commit -m "chore: sync PortWatch community progress"
+          git push
+
+      - name: Configure GitHub Pages
+        if: steps.refresh.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload VICE INTEL site
+        if: steps.refresh.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Publish updated VICE INTEL site
+        if: steps.refresh.outputs.changed == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4
