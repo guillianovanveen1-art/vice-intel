@@ -14,8 +14,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: portwatch-community-sync
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   sync-and-deploy:
