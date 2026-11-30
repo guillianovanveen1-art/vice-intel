@@ -59,7 +59,7 @@ jobs:
           fi
 
       - name: Commit changed source data
-        if: steps.refresh.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: steps.refresh.outputs.changed == 'true'
         shell: bash
         run: |
           set -euo pipefail
