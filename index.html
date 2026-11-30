@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090710">
+  <meta name="description" content="VICE INTEL — Independent GTA VI community project tracker.">
+  <title>VICE INTEL — GTA VI Project Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scene" aria-hidden="true"><div class="sky-glow"></div><div class="palm palm-left">♣</div><div class="palm palm-right">♣</div><div class="skyline"></div><div class="water"></div></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Vice Intel home"><span>VICE</span> <b>INTEL.</b></a>
+    <nav><a href="#projects">Projects</a><a href="#updates">Updates</a><a href="#about">About</a></nav>
+    <a class="community" href="https://github.com/guillianovanveen1-art/vice-intel" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow"><i></i> INDEPENDENT GTA VI PROJECT TRACKER</div>
+      <h1>THE GTA VI DEVELOPMENT<br><em>SCENE, TRACKED.</em></h1>
+      <p>Discover projects. Monitor development. Track what's happening behind the scenes.</p>
+      <div class="signals"><span><i class="live-dot"></i> LIVE TRACKING</span><span>⌘ GITHUB DATA</span><span id="last-sync">SOURCE SYNC PENDING</span></div>
+    </section>
+    <section class="board" id="projects">
+      <div class="toolbar">
+        <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search projects, creators or tags..." autocomplete="off"><kbd>⌘ K</kbd></label>
+        <button id="refresh" class="refresh" type="button">↻ <span>Refresh</span></button>
+      </div>
+      <div class="board-head"><div><small>PROJECT DATABASE</small><h2>Tracked projects <span id="project-count">—</span></h2></div><div class="filters" id="filters"><button class="active" data-filter="all">All</button><button data-filter="active">Active</button><button data-filter="watch">Watchlist</button><button data-filter="offline">Offline / Nuked</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>PROJECT</th><th>CATEGORY</th><th>PROGRESS</th><th>LAST ACTIVITY</th><th>STATUS</th><th>GITHUB</th></tr></thead><tbody id="projects-body"><tr><td colspan="6" class="loading">Loading public project data…</td></tr></tbody></table></div>
+      <div class="board-foot"><span id="source-note">Source: PortWatch VI public tracker</span><span>Independent community tracking</span></div>
+    </section>
+    <section class="updates" id="updates"><div><small>LATEST INTELLIGENCE</small><h2>Recent updates</h2></div><div id="news-list" class="news-list"><p class="muted">Loading source updates…</p></div></section>
+    <footer id="about"><div class="footer-brand">VICE <b>INTEL.</b></div><p>Vice Intel is an independent community project. Not affiliated with Rockstar Games or Take-Two Interactive. Project data is attributed to its respective sources and may be incomplete or delayed.</p><a href="https://github.com/guillianovanveen1-art/vice-intel" target="_blank" rel="noreferrer">Open source repository ↗</a></footer>
+  </main>
+  <dialog id="detail"><button class="close" aria-label="Close">×</button><div id="detail-content"></div></dialog>
+  <script src="app.js" defer></script>
+</body></html>
