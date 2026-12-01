@@ -861,6 +861,44 @@ body.pw-dashboard-visible .footer-note{opacity:0;pointer-events:none;transition:
 @media(max-width:760px){.pw-marker-area{height:116px}.pw-marker{width:32px;height:32px}.pw-marker-avatar{width:32px;height:32px;font-size:9px}.pw-marker-detail{width:min(270px,calc(100% - 18px))}}
 @media(prefers-reduced-motion:reduce){.pw-score,.pw-marker,.pw-marker.is-leader .pw-marker-avatar:before,.pw-bar-fill,.pw-bar-fill:after,.pw-milestone.is-reached:before{animation:none!important}.pw-marker-avatar,.pw-marker-detail,.pw-marker-detail-close{transition:none!important}}
 
+
+/* VICE INTEL finish pass: navigation, dashboard rhythm and restrained motion */
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+.topbar{z-index:40}
+.dock-item{min-height:44px;padding-inline:5px}
+.dock-item:focus-visible{outline:2px solid var(--pink);outline-offset:6px;border-radius:5px}
+.dock-item[aria-current="page"]{color:#fff}
+.dock-item[aria-current="page"]:after{transform:scaleX(1)}
+.dock-item:not(.discord-link):hover svg{filter:drop-shadow(0 0 8px rgba(242,11,121,.32))}
+.pw-dashboard{isolation:isolate}
+.pw-marker-detail{z-index:5}
+.pw-marker:focus-visible{outline:2px solid var(--pink);outline-offset:5px}
+.pw-back{transition:transform .28s var(--ease),border-color .28s ease,color .28s ease}
+.pw-back:hover{transform:translateY(-2px);border-color:rgba(242,11,121,.5);color:#fff}
+.research-panel[hidden]{display:none}
+.research-panel{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;justify-content:center;width:min(680px,calc(100vw - 32px));max-height:min(760px,calc(100vh - 40px));margin:auto;padding:clamp(25px,5vw,48px);overflow:auto;border:1px solid rgba(242,11,121,.32);border-radius:20px;background:linear-gradient(145deg,rgba(18,17,24,.98),rgba(8,8,13,.98));box-shadow:0 30px 120px rgba(0,0,0,.72),0 0 60px rgba(242,11,121,.08);opacity:0;transform:translateY(16px) scale(.985);transition:opacity .22s ease,transform .22s var(--ease)}
+.research-panel:before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.72);backdrop-filter:blur(10px)}
+.research-panel.is-open{opacity:1;transform:translateY(0) scale(1)}
+.research-close{position:absolute;top:17px;right:19px;width:38px;height:38px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(255,255,255,.04);color:#fff;font-size:25px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.research-close:hover{background:rgba(242,11,121,.12);border-color:var(--pink);transform:rotate(90deg)}
+.research-kicker{color:var(--pink);font-size:10px;font-weight:750;letter-spacing:.2em}
+.research-panel h2{max-width:520px;margin:17px 0 13px;font-size:clamp(30px,5vw,46px);line-height:1.04;letter-spacing:-.045em}
+.research-panel>p{max-width:560px;color:#aaa5b1;font-size:14px;line-height:1.8}
+.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.research-grid article{display:flex;flex-direction:column;gap:11px;padding:17px 14px;border:1px solid rgba(255,255,255,.09);border-radius:11px;background:rgba(255,255,255,.025)}
+.research-grid b{color:#f18ab9;font-size:9px;letter-spacing:.12em}
+.research-grid span{color:#aaa5b1;font-size:11px;line-height:1.7}
+.research-source{align-self:flex-start;margin-top:8px;padding:12px 15px;border:1px solid rgba(242,11,121,.35);border-radius:7px;color:#ffd9e9;text-decoration:none;font-size:10px;font-weight:750;letter-spacing:.12em;transition:background .2s,border-color .2s}
+.research-source:hover{background:rgba(242,11,121,.1);border-color:var(--pink)}
+body.research-open{overflow:hidden}
+@media(max-width:700px){
+ .topbar > .dock{gap:clamp(14px,5vw,26px)}
+ .dock-item{height:46px;font-size:9px;letter-spacing:.1em}
+ .research-grid{grid-template-columns:1fr}
+ .research-panel{max-height:calc(100dvh - 24px);padding:28px 22px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.research-panel{transition:none}}
+
 </style>
 </head>
 <body>
@@ -922,7 +960,7 @@ body.pw-dashboard-visible .footer-note{opacity:0;pointer-events:none;transition:
     <a class="dock-item" href="#progress-page" aria-label="Projects" data-nav="projects">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v5m8-5v5M8 14h3m2 0h3m-8 3h3"/></svg>
     </a>
-    <button class="dock-item" type="button" aria-label="Research" data-nav="research">
+    <button class="dock-item" type="button" aria-label="Research" aria-haspopup="dialog" aria-controls="research-panel" data-nav="research">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M8.2 10.8h5.2m-2.6-2.6v5.2"/></svg>
     </button>
     <span class="dock-divider" aria-hidden="true"></span>
@@ -1063,12 +1101,115 @@ body.pw-dashboard-visible .footer-note{opacity:0;pointer-events:none;transition:
   }
 
   const items = [...document.querySelectorAll('[data-nav]')];
-  items.forEach(item => item.addEventListener('click', () => {
-    items.forEach(other => other.classList.remove('active'));
-    item.classList.add('active');
-  }));
-  // Keep the navigation fixed in its centered position.
-  // Pointer movement intentionally does not modify its transform or position.
+  const homeSection = document.getElementById('home-top');
+  const projectsSection = document.getElementById('progress-page');
+  const researchButton = document.querySelector('[data-nav="research"]');
+  let researchDialog = null;
+  let previousFocus = null;
+
+  function setActiveNav(name) {
+    items.forEach(item => {
+      const active = item.dataset.nav === name;
+      item.classList.toggle('active', active);
+      if (active) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+  }
+
+  function goToSection(section, navName) {
+    if (!section) return;
+    setActiveNav(navName);
+    section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function closeResearch() {
+    if (!researchDialog) return;
+    researchDialog.classList.remove('is-open');
+    researchDialog.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('research-open');
+    setActiveNav('home');
+    const focusTarget = previousFocus;
+    window.setTimeout(() => {
+      researchDialog.hidden = true;
+      if (focusTarget && focusTarget.isConnected) focusTarget.focus();
+    }, 220);
+  }
+
+  function openResearch() {
+    if (!researchDialog) {
+      researchDialog = document.createElement('section');
+      researchDialog.className = 'research-panel';
+      researchDialog.id = 'research-panel';
+      researchDialog.hidden = true;
+      researchDialog.setAttribute('role', 'dialog');
+      researchDialog.setAttribute('aria-modal', 'true');
+      researchDialog.setAttribute('aria-labelledby', 'research-title');
+      researchDialog.innerHTML = `
+        <button class="research-close" type="button" aria-label="Close research panel">×</button>
+        <span class="research-kicker">VICE INTEL / RESEARCH</span>
+        <h2 id="research-title">Evidence over assumptions.</h2>
+        <p>PortWatch tracks community-reported progress across GTA VI PC port projects. The dashboard separates reported milestones from verified outcomes and keeps the latest available source snapshot visible.</p>
+        <div class="research-grid">
+          <article><b>01 / COMMUNITY DATA</b><span>Tester counts and reports are aggregated from the public PortWatch community dataset.</span></article>
+          <article><b>02 / MILESTONE MODEL</b><span>Progress reflects the furthest reported technical milestone, not a promise that every setup will work.</span></article>
+          <article><b>03 / SOURCE FRESHNESS</b><span>VICE INTEL checks for updated source data automatically and shows the latest snapshot timestamp in the dashboard.</span></article>
+        </div>
+        <a class="research-source" href="https://github.com/4lwayz/portwatch-vi" target="_blank" rel="noopener noreferrer">OPEN ORIGINAL PORTWATCH SOURCE ↗</a>
+      `;
+      document.body.appendChild(researchDialog);
+      researchDialog.querySelector('.research-close').addEventListener('click', closeResearch);
+      researchDialog.addEventListener('click', event => { if (event.target === researchDialog) closeResearch(); });
+      researchDialog.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeResearch();
+        if (event.key === 'Tab') {
+          const focusables = [...researchDialog.querySelectorAll('a,button')];
+          if (!focusables.length) return;
+          const first = focusables[0], last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      });
+    }
+    previousFocus = document.activeElement;
+    researchDialog.hidden = false;
+    researchDialog.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('research-open');
+    setActiveNav('research');
+    requestAnimationFrame(() => {
+      researchDialog.classList.add('is-open');
+      researchDialog.querySelector('.research-close').focus();
+    });
+  }
+
+  items.forEach(item => {
+    item.addEventListener('click', event => {
+      const destination = item.dataset.nav;
+      if (destination === 'research') {
+        event.preventDefault();
+        openResearch();
+      } else if (destination === 'home') {
+        event.preventDefault();
+        goToSection(homeSection, 'home');
+      } else if (destination === 'projects') {
+        event.preventDefault();
+        goToSection(projectsSection, 'projects');
+      }
+    });
+  });
+
+  if ('IntersectionObserver' in window && homeSection && projectsSection) {
+    const sectionObserver = new IntersectionObserver(entries => {
+      if (document.body.classList.contains('research-open')) return;
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio-a.intersectionRatio)[0];
+      if (visible) setActiveNav(visible.target === projectsSection ? 'projects' : 'home');
+    }, { threshold: [0.2, 0.45, 0.7] });
+    sectionObserver.observe(homeSection);
+    sectionObserver.observe(projectsSection);
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.body.classList.contains('research-open')) closeResearch();
+  });
 
 
   const languagePicker=document.getElementById('languagePicker');
